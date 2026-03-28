@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+opencv-python
+imagehash
+pillow
+pytesseract
+sqlalchemy
+sentence-transformers
+pytest
