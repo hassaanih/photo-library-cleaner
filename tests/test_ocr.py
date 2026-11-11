@@ -1,9 +1,10 @@
-from app.pipeline.ocr import extract_invoice_fields
+from app.pipeline.ocr import count_words, is_document
 
 
-def test_extract_invoice_fields():
-    sample = "INV-1234\nAmount: $100.00\nVendor: ACME Corp"
-    fields = extract_invoice_fields(sample)
-    assert fields['invoice_number'] == 'INV-1234'
-    assert fields['amount'] == 100.0
-    assert fields['vendor'] == 'ACME Corp'
+def test_count_words_ignores_short_tokens_and_numbers():
+    assert count_words("Total: $12.50  Thank you for shopping at ACME 42 a b") == 6
+
+
+def test_is_document_threshold():
+    assert is_document(30, 25)
+    assert not is_document(3, 25)

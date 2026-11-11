@@ -1,33 +1,36 @@
-import pytesseract
-from PIL import Image
+"""Detecting photos of documents (receipts, paperwork, whiteboards) by how much text they contain."""
+
 import re
+import shutil
+
+from PIL import Image
+
+WORD = re.compile(r"[A-Za-z]{3,}")
 
 
-def extract_text(image_path: str) -> str:
-    img = Image.open(image_path)
-    return pytesseract.image_to_string(img)
+def tesseract_available() -> bool:
+    try:
+        import pytesseract
+    except ImportError:
+        return False
+    if shutil.which("tesseract"):
+        return True
+    try:
+        pytesseract.get_tesseract_version()  # honours a custom pytesseract.tesseract_cmd
+        return True
+    except Exception:
+        return False
 
 
-def extract_invoice_fields(text: str) -> dict:
-    invoice_number = ''
-    amount = ''
-    vendor = ''
+def count_words(text: str) -> int:
+    return len(WORD.findall(text))
 
-    inv_match = re.search(r"INV[\w-]+", text, re.IGNORECASE)
-    if inv_match:
-        invoice_number = inv_match.group(0)
 
-    amt_match = re.search(r"\$?\s*([0-9]+(?:\.[0-9]{2})?)", text)
-    if amt_match:
-        amount = amt_match.group(1)
+def word_count(img: Image.Image) -> int:
+    import pytesseract
 
-    vend_match = re.search(r"Vendor\s*[:\-]\s*(.+)", text, re.IGNORECASE)
-    if vend_match:
-        vendor = vend_match.group(1).strip()
+    return count_words(pytesseract.image_to_string(img.convert("L")))
 
-    return {
-        "invoice_number": invoice_number,
-        "amount": float(amount) if amount else 0.0,
-        "vendor": vendor,
-        "extracted_text": text,
-    }
+
+def is_document(words: int, threshold: int) -> bool:
+    return words >= threshold

@@ -1,9 +1,8 @@
-fastapi
-uvicorn
+pillow
+pillow-heif
+numpy
 opencv-python
 imagehash
-pillow
 pytesseract
-sqlalchemy
-sentence-transformers
+send2trash
 pytest
