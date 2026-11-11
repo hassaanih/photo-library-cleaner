@@ -1,4 +1,11 @@
 import argparse
+import sys
+from pathlib import Path
+
+# Allow running as `python scripts/run_pipeline.py` from anywhere:
+# put the project root (parent of scripts/) on sys.path so `app` is importable.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 from app.pipeline.connectors import list_images
 from app.services.dedupe_service import run_dedupe
 
