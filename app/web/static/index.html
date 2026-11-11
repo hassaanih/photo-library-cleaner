@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Photo Cleaner</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%232f6fde%27/%3E%3Cpath d=%27M32 0v24a8 8 0 0 1-8 8H0z%27 fill=%27%231f8a55%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-token="__TOKEN__">
+  <header class="topbar">
+    <div class="brand"><span class="logo" aria-hidden="true"></span>Photo Cleaner</div>
+    <div id="topbar-folder" class="topbar-folder" hidden>
+      <span id="current-folder" class="muted"></span>
+      <button id="rescan" class="btn ghost">Rescan</button>
+      <button id="change-folder" class="btn ghost">Choose another folder</button>
+    </div>
+  </header>
+
+  <!-- Step 1: choose folder and options -->
+  <main id="view-start" class="view center">
+    <section class="card start-card">
+      <h1>Clean up your photo library</h1>
+      <p class="muted">Pick a folder, such as your Google Takeout export or phone backup. Nothing is deleted until you choose. Deleted photos go to the Recycle Bin.</p>
+
+      <form id="scan-form">
+        <label class="field-label" for="folder">Photo folder</label>
+        <div class="folder-row">
+          <input id="folder" name="folder" type="text" placeholder="e.g. D:\Photos\Google Photos" autocomplete="off" required>
+          <button type="button" id="browse" class="btn">Browse…</button>
+        </div>
+
+        <fieldset class="options">
+          <legend class="field-label">Look for</legend>
+          <label class="opt"><input type="checkbox" checked disabled> <span><b>Duplicates</b><small>Exact copies and resized or re-saved versions</small></span></label>
+          <label class="opt"><input type="checkbox" name="similar" checked> <span><b>Similar shots</b><small>Bursts taken seconds apart; the sharpest is kept</small></span></label>
+          <label class="opt"><input type="checkbox" name="quality" checked> <span><b>Screenshots, blurry, dark and overexposed photos</b><small>Shown separately, never selected for you</small></span></label>
+          <label class="opt" id="opt-documents"><input type="checkbox" name="documents" checked> <span><b>Photos of documents</b><small id="documents-hint">Receipts, paperwork and whiteboards (uses OCR)</small></span></label>
+        </fieldset>
+
+        <details class="advanced">
+          <summary>Advanced settings</summary>
+          <label class="range">
+            <span>Blur sensitivity <small class="muted">lower flags fewer photos</small></span>
+            <input type="range" name="blur_threshold" min="10" max="150" step="5">
+            <output id="blur-value"></output>
+          </label>
+          <label class="range">
+            <span>Similar shots within <small class="muted">seconds</small></span>
+            <input type="range" name="similar_seconds" min="1" max="60" step="1">
+            <output id="seconds-value"></output>
+          </label>
+          <label class="opt"><input type="checkbox" name="ask_again"> <span><b>Show photos I chose to keep before</b></span></label>
+        </details>
+
+        <p id="start-error" class="error" hidden></p>
+        <button type="submit" class="btn primary big">Scan photos</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- Step 2: scanning -->
+  <main id="view-scan" class="view center" hidden>
+    <section class="card scan-card">
+      <h2>Scanning your photos</h2>
+      <div class="progress"><div id="progress-bar"></div></div>
+      <p id="scan-message" class="muted">Starting…</p>
+      <p class="muted small">The first scan of a large library can take a while. Later scans reuse the results and are much faster.</p>
+    </section>
+  </main>
+
+  <!-- Step 3: review -->
+  <main id="view-results" class="view" hidden>
+    <section class="summary" id="summary"></section>
+    <div id="notes"></div>
+
+    <div class="toolbar" id="toolbar">
+      <nav class="tabs" id="tabs" role="tablist"></nav>
+      <div class="toolbar-actions">
+        <button id="select-suggested" class="btn ghost" title="Select every photo the app suggests deleting in duplicate and similar groups">Select suggested</button>
+        <button id="clear-selection" class="btn ghost">Clear selection</button>
+        <button id="delete-selected" class="btn danger" disabled>Delete selected</button>
+      </div>
+    </div>
+
+    <div id="list"></div>
+    <div id="sentinel"></div>
+
+    <div id="empty" class="card empty" hidden>
+      <h2>All clean</h2>
+      <p class="muted">There's nothing left to review in this folder.</p>
+    </div>
+
+    <footer id="deleted-banner" class="banner" hidden></footer>
+  </main>
+
+  <!-- Full-size viewer -->
+  <dialog id="lightbox" class="lightbox">
+    <div class="lb-top">
+      <div id="lb-info" class="lb-info"></div>
+      <div class="lb-actions">
+        <label class="check lb-check"><input type="checkbox" id="lb-select"> <span>Delete</span></label>
+        <button id="lb-reveal" class="btn ghost light">Show in folder</button>
+        <button id="lb-close" class="btn ghost light" aria-label="Close">Close ✕</button>
+      </div>
+    </div>
+    <button id="lb-prev" class="lb-nav prev" aria-label="Previous">‹</button>
+    <img id="lb-img" alt="">
+    <button id="lb-next" class="lb-nav next" aria-label="Next">›</button>
+    <p class="lb-help">← → to move · Space to select for deletion · Esc to close</p>
+  </dialog>
+
+  <!-- Delete confirmation -->
+  <dialog id="confirm" class="modal">
+    <h2 id="confirm-title"></h2>
+    <div id="confirm-body"></div>
+    <div class="modal-actions">
+      <button id="confirm-cancel" class="btn">Cancel</button>
+      <button id="confirm-ok" class="btn danger">Move to Recycle Bin</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

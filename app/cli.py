@@ -13,9 +13,10 @@ from typing import Callable, Optional
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
+from app.actions import default_trash, move_to_trash
 from app.analyzer import Finding, Settings, analyze, scan
 from app.pipeline import ocr
-from app.pipeline.connectors import list_images, register_heif_support, sidecar_paths
+from app.pipeline.connectors import list_images, register_heif_support
 from app.pipeline.photo import PhotoInfo
 from app.store import DEFAULT_STATE_DIR, Store
 
@@ -126,31 +127,18 @@ class Reviewer:
         self.log_path = log_path
         self.ask = ask
         self.viewer = viewer
-        if trash is None:
-            from send2trash import send2trash
-
-            trash = send2trash
-        self.trash = trash
+        self.trash = trash or default_trash()
         self.deleted: set[str] = set()
         self.freed = 0
 
     def _delete(self, p: PhotoInfo, reason: str) -> None:
         try:
-            self.trash(p.path)
+            move_to_trash(p, reason, self.log_path, self.store, self.trash)
         except Exception as exc:
             print(f"    ! could not delete {p.path}: {exc}")
             return
-        for sidecar in sidecar_paths(p.path):  # Takeout .json metadata belongs to the photo
-            try:
-                self.trash(str(sidecar))
-            except Exception:
-                pass
         self.deleted.add(p.path)
         self.freed += p.size_bytes
-        if self.store:
-            self.store.forget_photo(p.path)
-        with open(self.log_path, "a", encoding="utf-8") as log:
-            log.write(f"{datetime.now().isoformat(timespec='seconds')}\t{reason}\t{p.path}\n")
         print(f"    deleted {Path(p.path).name}")
 
     def review(self, findings: list[Finding]) -> bool:

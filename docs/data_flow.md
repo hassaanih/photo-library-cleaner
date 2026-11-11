@@ -6,5 +6,5 @@
 3. Group exact copies, near-duplicates and similar shots; pick a keeper for each group
 4. Flag remaining photos that are screenshots, blurry, too dark/bright or documents
 5. Drop findings you previously chose to keep
-6. Ask about each finding; move approved photos (and their Takeout JSON files) to the Recycle Bin
+6. Review each finding in the web UI or terminal; move approved photos (and their Takeout JSON files) to the Recycle Bin
 7. Log deleted files to `~/.docuvision/logs/`

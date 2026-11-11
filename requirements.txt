@@ -5,4 +5,8 @@ opencv-python
 imagehash
 pytesseract
 send2trash
+fastapi
+uvicorn
+# tests
 pytest
+httpx
