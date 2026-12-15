@@ -4,7 +4,6 @@ An offline tool that finds duplicate and unwanted photos in a folder, shows them
 by side, and moves only the ones you approve to the Recycle Bin. It has a local web UI and a
 command-line mode. Photos are never uploaded anywhere.
 
-<!-- Screenshot: scan screen (folder picker and options) -->
 ![Scan screen](docs/screenshots/scan.png)
 
 ## The problem
@@ -38,11 +37,13 @@ It also:
 - **Remembers "keep" decisions**, so photos you chose to keep don't come up again.
 - **Analyses photos in parallel** across CPU cores.
 
-<!-- Screenshot: review screen with a duplicate group, KEEP and delete marks -->
 ![Review screen](docs/screenshots/review.png)
 
-<!-- Screenshot: delete confirmation dialog -->
 ![Delete confirmation](docs/screenshots/confirm.png)
+
+![Blurry and dark photos, flagged but never pre-selected](docs/screenshots/quality.png)
+
+_Screenshots use generated sample images, not real photos._
 
 ## Architecture
 
@@ -99,8 +100,8 @@ See [docs/architecture.md](docs/architecture.md) for a file-by-file map.
 Requires Python 3.10 or newer and NumPy 2.0 or newer. Tested with Python 3.14.
 
 ```
-git clone <repo-url>
-cd <repo-folder>
+git clone https://github.com/hassaanih/photo-library-cleaner.git
+cd photo-library-cleaner
 python -m venv venv
 venv\Scripts\activate          # macOS/Linux: source venv/bin/activate
 pip install -r requirements.txt
