@@ -188,3 +188,7 @@ The tests generate their own images in temporary folders. They cover grouping an
 choice, the quality checks, the cache, the CLI review loop and dry run, and the web API:
 token and host checks, the scan → delete → keep flow, and the refusal of paths outside the
 scan.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
